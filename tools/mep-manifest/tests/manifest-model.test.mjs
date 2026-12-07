@@ -70,6 +70,32 @@ test('row paste maps only current columns and preserves destination height', () 
   assert.deepEqual(model.experiences.rowHeights, [72]);
 });
 
+test('deleting the default column promotes the first remaining column', () => {
+  const model = ManifestModel.createNew();
+  model.insertColumn(1, 'target');
+  model.updateRowValue(0, 'all', '/default');
+  model.updateRowValue(0, 'target', '/target');
+  model.setColumnWidth('all', 240);
+  model.setColumnWidth('target', 180);
+
+  model.removeColumn(0);
+
+  assert.deepEqual(model.experiences.columns, [{ name: 'target', isDefault: true }]);
+  assert.deepEqual(model.experiences.rows[0].values, { target: '/target' });
+  assert.deepEqual(model.experiences.columnWidths, { target: 180 });
+  assert.equal(model.toSheet().info.data.find((row) => row.key === 'manifest-default-column').value, 'target');
+});
+
+test('the last experience column cannot be deleted', () => {
+  const model = ManifestModel.createNew();
+
+  model.removeColumn(0);
+
+  assert.deepEqual(model.experiences.columns, [{ name: 'all', isDefault: true }]);
+  assert.equal(model.dirty, false);
+  assert.equal(model.undoExperiences(), false);
+});
+
 test('invalid insertion or paste is rejected without mutations', () => {
   const model = ManifestModel.createNew();
   const before = model.toSheet();
