@@ -392,7 +392,7 @@ export function renderExperiencesTab(container, model) {
         },
       });
 
-      if (!col.isDefault) {
+      if (model.experiences.columns.length > 1) {
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'col-delete-header-btn';
         deleteBtn.textContent = '×';

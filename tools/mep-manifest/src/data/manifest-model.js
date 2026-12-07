@@ -186,9 +186,14 @@ export class ManifestModel {
 
   removeColumn(idx) {
     const col = this.experiences.columns[idx];
-    if (!col || col.isDefault) return;
+    if (!col) return;
     if (this.experiences.columns.length <= 1) return;
     this.experiences.columns.splice(idx, 1);
+    if (col.isDefault) {
+      this.experiences.columns.forEach((column, columnIdx) => {
+        column.isDefault = columnIdx === 0;
+      });
+    }
     this.experiences.rows.forEach((row) => {
       delete row.values[col.name];
     });
