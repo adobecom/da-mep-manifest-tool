@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Experiences undo/redo regression</title>
+  </head>
+  <body>
+    <h1>Experiences undo/redo regression</h1>
+    <p id="result">Running...</p>
+    <ol id="checks"></ol>
+    <div id="editor"></div>
+    <script type="module">
+      import { ManifestModel } from '../src/data/manifest-model.js';
+      import { initApp } from '../src/app.js';
+
+      const fixture = ManifestModel.createNew();
+      fixture.setInfo('consentType', 'Promo or No Offer Changes');
+      window.fetch = async (url, options = {}) => {
+        if (!String(url).startsWith('https://admin.da.live/source/')
+          || (options.method && options.method !== 'GET')) {
+          throw new Error(`Unexpected request: ${options.method || 'GET'} ${url}`);
+        }
+        return new Response(JSON.stringify(
+          String(url).endsWith('actions.json') ? { data: [] } : fixture.toSheet(),
+        ));
+      };
+      history.replaceState(null, '', '?path=undo-fixture.json');
+
+      const frame = () => new Promise(requestAnimationFrame);
+      const rows = () => document.querySelectorAll('#tab-experiences tbody tr');
+      const columns = () => document.querySelectorAll('#tab-experiences th.col-experience');
+      const selector = () => rows()[0].querySelector('textarea');
+      const save = () => [...document.querySelectorAll('.mep-toolbar button')]
+        .find((button) => button.textContent === 'Save');
+      const assert = (condition, message) => {
+        if (!condition) throw new Error(message);
+      };
+      const press = (target, key = 'z') => {
+        document.activeElement?.blur();
+        target.focus();
+        const event = new KeyboardEvent('keydown', {
+          key, ctrlKey: true, bubbles: true, cancelable: true,
+        });
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      const check = (name) => {
+        const item = document.createElement('li');
+        item.textContent = `PASS: ${name}`;
+        document.querySelector('#checks').append(item);
+      };
+
+      try {
+        await initApp(document.querySelector('#editor'), {
+          context: { org: 'local-fixture', repo: 'local-fixture' },
+          token: '',
+        });
+        const deadline = performance.now() + 5000;
+        while (!rows().length && performance.now() < deadline) await frame();
+        assert(rows().length === 1, 'Fixture did not open');
+        selector().focus();
+        selector().value = '.hero';
+        selector().dispatchEvent(new Event('input', { bubbles: true }));
+        document.querySelector('#tab-experiences .mep-grid-footer button').click();
+        await frame();
+        assert(rows().length === 2, 'Row was not added');
+        assert(press(document.body), 'Background Ctrl+Z was not handled');
+        assert(rows().length === 1, 'Background Ctrl+Z did not undo row addition');
+        assert(press(document.body), 'Text undo was not handled');
+        assert(selector().value === '', 'Earlier text history was lost');
+        press(save(), 'y');
+        assert(selector().value === '.hero', 'Toolbar redo did not restore text');
+        press(save(), 'y');
+        assert(rows().length === 2, 'Toolbar redo did not restore added row');
+        check('row addition preserves text history with background/toolbar focus');
+
+        document.querySelector('#tab-experiences .col-add').click();
+        await frame();
+        document.querySelector('.mep-dialog input').value = 'target-test';
+        [...document.querySelectorAll('.mep-dialog button')]
+          .find((button) => button.textContent === 'Add').click();
+        await frame();
+        assert(columns().length === 2, 'Column was not added');
+        press(document.body);
+        assert(columns().length === 1, 'Background undo did not remove added column');
+        press(save(), 'y');
+        assert(columns().length === 2, 'Toolbar redo did not restore column');
+        check('column addition supports undo/redo outside the grid');
+
+        document.querySelector('#tab-experiences tbody button[title="Delete row"]').click();
+        press(document.body);
+        assert(rows().length === 2, 'Background undo did not restore deleted row');
+        document.querySelector('#tab-experiences .col-delete-header-btn').click();
+        const dialogButton = document.querySelector('.mep-dialog button');
+        assert(!press(dialogButton), 'Dialog shortcuts were intercepted');
+        [...document.querySelectorAll('.mep-dialog button')]
+          .find((button) => button.textContent === 'Delete').click();
+        press(document.body);
+        assert(columns().length === 2, 'Background undo did not restore deleted column');
+        check('deletion history survives focus loss and dialogs keep native shortcuts');
+
+        assert(!press(document.querySelector('#tab-experiences .mep-info-bar input')),
+          'Manifest settings shortcuts were intercepted');
+        document.querySelector('[data-tab="placeholders"]').click();
+        assert(!press(document.body), 'Inactive Experiences intercepted background undo');
+        assert(!press(save(), 'y'), 'Inactive Experiences intercepted toolbar redo');
+        document.querySelector('#tab-placeholders .mep-btn').click();
+        assert(!press(document.querySelector('#tab-placeholders input')),
+          'Placeholder input shortcuts were intercepted');
+        document.querySelector('[data-tab="experiences"]').click();
+        const before = rows().length;
+        press(selector());
+        assert(rows().length === before && columns().length === 1,
+          'A grid shortcut ran more than once through bubbling');
+        check('settings/placeholders are excluded and grid shortcuts run once');
+
+        document.querySelector('#editor').replaceChildren();
+        assert(!press(document.body), 'Detached editor intercepted shortcuts');
+        check('closed editors do not intercept shortcuts');
+        document.querySelector('#result').textContent = 'All 5 regression checks passed';
+        document.querySelector('#result').dataset.result = 'passed';
+      } catch (error) {
+        document.querySelector('#result').textContent = error.stack;
+        document.querySelector('#result').dataset.result = 'failed';
+        throw error;
+      }
+    </script>
+  </body>
+</html>

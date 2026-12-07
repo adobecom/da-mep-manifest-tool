@@ -289,6 +289,10 @@ function switchTab(tabId) {
   });
 }
 
+function handleEditorKeydown(event) {
+  tabs.experiences?.handleHistoryKeydown(event);
+}
+
 /* ---- Render ---- */
 
 function renderEditor() {
@@ -328,6 +332,8 @@ function renderEditor() {
 export async function initApp(container, sdkData) {
   sdk = sdkData;
   appContainer = container;
+  document.removeEventListener('keydown', handleEditorKeydown);
+  document.addEventListener('keydown', handleEditorKeydown);
   setToken(sdk.token);
 
   // Load extra dropdown actions from the DA config sheet (additive; failures
