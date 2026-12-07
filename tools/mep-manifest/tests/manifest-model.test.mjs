@@ -105,3 +105,189 @@ test('inserted and pasted content round-trips in order through DA serialization'
   assert.deepEqual(loaded.experiences, model.experiences);
   assert.equal(loaded.dirty, false);
 });
+
+test('text and structural edits share an ordered undo/redo chain', () => {
+  const model = ManifestModel.createNew();
+  const states = [structuredClone(model.experiences)];
+  const operations = [
+    () => {
+      model.beginExperienceEdit();
+      model.updateRow(0, 'selector', '.h');
+      model.updateRow(0, 'selector', '.hero');
+      model.endExperienceEdit();
+    },
+    () => model.addRow(),
+    () => model.addColumn('target-test'),
+    () => model.updateRowValue(0, 'target-test', '/replacement'),
+    () => model.removeRow(0),
+    () => model.removeColumn(1),
+  ];
+  operations.forEach((operation) => {
+    operation();
+    states.push(structuredClone(model.experiences));
+  });
+  for (let idx = states.length - 2; idx >= 0; idx -= 1) {
+    assert.equal(model.undoExperiences(), true);
+    assert.deepEqual(model.experiences, states[idx]);
+  }
+  assert.equal(model.dirty, false);
+  assert.equal(model.undoExperiences(), false);
+  states.slice(1).forEach((state) => {
+    assert.equal(model.redoExperiences(), true);
+    assert.deepEqual(model.experiences, state);
+  });
+  assert.equal(model.redoExperiences(), false);
+});
+
+test('grid operations restore independent snapshots including contents, identity, and layout', () => {
+  const model = ManifestModel.createNew();
+  model.addColumn('target-original');
+  model.updateRow(0, 'action', 'replace');
+  model.updateRow(0, 'selector', '.hero');
+  model.updateRow(0, 'pageFilter', '/products');
+  model.updateRowValue(0, 'target-original', '/content');
+  model.setColumnWidth('target-original', 240);
+  model.setRowHeight(0, 90);
+  model.addRow();
+  model.updateRowValue(1, 'all', '/second');
+  const row = model.copyRow(0);
+  const column = model.copyColumn(1);
+  const operations = [
+    () => model.renameColumn(1, 'target-renamed'),
+    () => model.moveColumn(1, 0),
+    () => model.moveRow(0, 1),
+    () => model.pasteRow(0, row),
+    () => model.pasteColumn(1, column),
+    () => model.insertRow(1),
+    () => model.insertColumn(1, 'target-inserted'),
+    () => model.setColumnWidth('target-renamed', 320),
+    () => model.setRowHeight(1, 120),
+    () => model.removeRow(1),
+    () => model.removeColumn(0),
+  ];
+  operations.forEach((operation) => {
+    const before = structuredClone(model.experiences);
+    operation();
+    const after = structuredClone(model.experiences);
+    assert.notDeepEqual(after, before);
+    assert.equal(model.undoExperiences(), true);
+    assert.deepEqual(model.experiences, before);
+    assert.equal(model.redoExperiences(), true);
+    assert.deepEqual(model.experiences, after);
+  });
+});
+
+test('typing groups end at operation boundaries and net-zero edits create no undo step', () => {
+  const model = ManifestModel.createNew();
+  model.beginExperienceEdit();
+  model.updateRowValue(0, 'all', 'a');
+  model.updateRowValue(0, 'all', 'ab');
+  model.addRow();
+  assert.equal(model.undoExperiences(), true);
+  assert.equal(model.experiences.rows[0].values.all, 'ab');
+  assert.equal(model.undoExperiences(), true);
+  assert.equal(model.experiences.rows[0].values.all, '');
+  assert.equal(model.undoExperiences(), false);
+  model.beginExperienceEdit();
+  model.updateRow(0, 'selector', '.temporary');
+  model.updateRow(0, 'selector', '');
+  model.endExperienceEdit();
+  assert.equal(model.undoExperiences(), false);
+  assert.equal(model.dirty, false);
+});
+
+test('no-op, rejected, and copy operations preserve redo; a new grid edit invalidates it', () => {
+  const model = ManifestModel.createNew();
+  model.addRow();
+  model.undoExperiences();
+  model.copyRow(0);
+  model.copyColumn(0);
+  model.removeColumn(0);
+  model.renameColumn(0, 'all');
+  model.moveColumn(0, 0);
+  model.moveRow(0, 0);
+  model.updateRow(0, 'selector', '');
+  assert.throws(() => model.insertColumn(0, 'all'));
+  assert.throws(() => model.insertRow(-1));
+  assert.equal(model.redoExperiences(), true);
+  model.undoExperiences();
+  model.updateRow(0, 'action', 'replace');
+  assert.equal(model.redoExperiences(), false);
+});
+
+test('saving retains history and undo tracks the saved state without reverting other tabs', () => {
+  const model = ManifestModel.createNew();
+  model.updateRowValue(0, 'all', '/saved');
+  model.markClean();
+  model.addRow();
+  model.undoExperiences();
+  assert.equal(model.dirty, false);
+  model.undoExperiences();
+  assert.equal(model.dirty, true);
+  model.redoExperiences();
+  assert.equal(model.dirty, false);
+  model.setInfo('overrideName', 'keep settings');
+  model.addPlaceholder('key', 'keep placeholder');
+  model.addPromoRow();
+  model.updatePromoRowValue(0, 'Value', 'keep promo');
+  model.undoExperiences();
+  assert.equal(model.experiences.rows[0].values.all, '');
+  assert.equal(model.info.overrideName, 'keep settings');
+  assert.deepEqual(model.placeholders, [{ key: 'key', value: 'keep placeholder' }]);
+  assert.equal(model.promo.rows[0].values.Value, 'keep promo');
+  model.redoExperiences();
+  assert.equal(model.experiences.rows[0].values.all, '/saved');
+  assert.equal(model.dirty, true);
+});
+
+test('edits made during a save remain dirty and undo can reach the saved snapshot', () => {
+  const model = ManifestModel.createNew();
+  model.beginExperienceEdit();
+  model.updateRow(0, 'selector', '.saved');
+  model.endExperienceEdit();
+  const savingState = model.getContentState();
+  model.beginExperienceEdit();
+  model.updateRow(0, 'selector', '.saved-later');
+  model.markClean(savingState);
+  assert.equal(model.dirty, true);
+  model.undoExperiences();
+  assert.equal(model.experiences.rows[0].selector, '.saved');
+  assert.equal(model.dirty, false);
+  model.redoExperiences();
+  assert.equal(model.dirty, true);
+});
+
+test('new and loaded manifests start without history and serialization excludes history', () => {
+  const model = ManifestModel.createNew();
+  assert.equal(model.undoExperiences(), false);
+  assert.equal(model.redoExperiences(), false);
+  const sheet = model.toSheet();
+  model.addRow();
+  model.undoExperiences();
+  assert.deepEqual(model.toSheet(), sheet);
+  model.fromSheet(sheet);
+  assert.equal(model.undoExperiences(), false);
+  assert.equal(model.redoExperiences(), false);
+  assert.equal(model.dirty, false);
+  const loadedSheet = model.toSheet();
+  model.updateRowValue(0, 'all', '/loaded-edit');
+  assert.equal(model.undoExperiences(), true);
+  assert.deepEqual(model.toSheet(), loadedSheet);
+});
+
+test('undo and redo notify listeners with the restored grid and dirty status', () => {
+  const model = ManifestModel.createNew();
+  const changes = [];
+  model.onChange((updated) => changes.push({
+    rows: updated.experiences.rows.length, dirty: updated.dirty,
+  }));
+  model.addRow();
+  model.undoExperiences();
+  model.redoExperiences();
+  model.redoExperiences();
+  assert.deepEqual(changes, [
+    { rows: 2, dirty: true },
+    { rows: 1, dirty: false },
+    { rows: 2, dirty: true },
+  ]);
+});

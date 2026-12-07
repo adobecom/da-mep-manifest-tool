@@ -68,15 +68,80 @@ export class ManifestModel {
     // schema (capitalized Action/Selector/Key/Value, no columns array) —
     // drives the "Migrate" affordance in the toolbar. Not persisted.
     this.isLegacyFormat = false;
+    this.resetExperienceHistory();
+    this.cleanState = this.getContentState();
   }
 
   onChange(fn) {
     this.listeners.push(fn);
   }
 
-  emit() {
-    this.dirty = true;
+  emit(grouped = false) {
+    if (!grouped) this.endExperienceEdit();
+    const history = this.experienceHistory;
+    const current = JSON.stringify(this.experiences);
+    if (current !== history.current) {
+      if (!history.editing || !history.editRecorded) history.past.push(history.current);
+      history.future = [];
+      history.current = current;
+      history.editRecorded = history.editing;
+    }
+    this.dirty = this.getContentState() !== this.cleanState;
     this.listeners.forEach((fn) => fn(this));
+  }
+
+  getContentState() {
+    return JSON.stringify({
+      info: this.info,
+      placeholders: this.placeholders,
+      experiences: this.experiences,
+      promo: this.promo,
+    });
+  }
+
+  resetExperienceHistory() {
+    this.experienceHistory = {
+      past: [],
+      future: [],
+      current: JSON.stringify(this.experiences),
+      editing: false,
+      editRecorded: false,
+    };
+  }
+
+  beginExperienceEdit() {
+    this.experienceHistory.editing = true;
+  }
+
+  endExperienceEdit() {
+    const history = this.experienceHistory;
+    if (history.editRecorded && history.past[history.past.length - 1] === history.current) {
+      history.past.pop();
+    }
+    this.experienceHistory.editing = false;
+    this.experienceHistory.editRecorded = false;
+  }
+
+  restoreExperienceHistory(redo = false) {
+    this.endExperienceEdit();
+    const history = this.experienceHistory;
+    const source = redo ? history.future : history.past;
+    const destination = redo ? history.past : history.future;
+    if (!source.length) return false;
+    destination.push(history.current);
+    history.current = source.pop();
+    this.experiences = JSON.parse(history.current);
+    this.dirty = this.getContentState() !== this.cleanState;
+    this.notify();
+    return true;
+  }
+
+  undoExperiences() {
+    return this.restoreExperienceHistory();
+  }
+
+  redoExperiences() {
+    return this.restoreExperienceHistory(true);
   }
 
   /**
@@ -203,12 +268,12 @@ export class ManifestModel {
 
   updateRow(rowIdx, field, value) {
     this.experiences.rows[rowIdx][field] = value;
-    this.emit();
+    this.emit(true);
   }
 
   updateRowValue(rowIdx, colName, value) {
     this.experiences.rows[rowIdx].values[colName] = value;
-    this.emit();
+    this.emit(true);
   }
 
   removeRow(idx) {
@@ -539,7 +604,8 @@ export class ManifestModel {
       console.warn('MEP: ignoring malformed private-layout sheet', e);
     }
 
-    this.dirty = false;
+    this.resetExperienceHistory();
+    this.markClean();
   }
 
   /**
@@ -647,8 +713,10 @@ export class ManifestModel {
     return sheet;
   }
 
-  markClean() {
-    this.dirty = false;
+  markClean(state = this.getContentState()) {
+    this.endExperienceEdit();
+    this.cleanState = state;
+    this.dirty = this.getContentState() !== this.cleanState;
   }
 
   /**
@@ -663,6 +731,7 @@ export class ManifestModel {
     // but this initial scaffolding isn't a user edit — a brand-new, untouched
     // manifest shouldn't trip "Discard unsaved changes?" prompts.
     model.markClean();
+    model.resetExperienceHistory();
     return model;
   }
 }
