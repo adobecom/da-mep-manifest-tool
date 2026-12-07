@@ -643,15 +643,20 @@ export function renderExperiencesTab(container, model) {
     }
   }
 
-  wrap.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.isComposing || event.altKey
+  function handleHistoryKeydown(event) {
+    if (!wrap.isConnected || wrap.style.display === 'none'
+      || event.defaultPrevented || event.isComposing || event.altKey
       || !(event.ctrlKey || event.metaKey)
-      || !event.target.closest('.mep-grid-wrapper, .mep-grid-footer, .mep-grid-menu')) return;
+      || event.target.closest('.mep-dialog-overlay, .mep-info-bar, #tab-placeholders')
+      || ((event.target.matches('input, textarea, select') || event.target.isContentEditable)
+        && !event.target.closest('.mep-grid-wrapper'))) return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && !(key === 'y' && event.ctrlKey && !event.shiftKey)) return;
     event.preventDefault();
     applyHistory(key === 'y' || event.shiftKey);
-  });
+  }
+
+  wrap.addEventListener('keydown', handleHistoryKeydown);
 
   wrap.addEventListener('beforeinput', (event) => {
     if (!isGridTextField(event.target) || !event.cancelable
@@ -662,7 +667,7 @@ export function renderExperiencesTab(container, model) {
 
   render();
   container.append(wrap);
-  return { el: wrap, refresh: render };
+  return { el: wrap, refresh: render, handleHistoryKeydown };
 }
 
 /**
