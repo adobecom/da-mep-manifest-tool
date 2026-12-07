@@ -154,14 +154,18 @@ function showFileBrowser() {
  */
 async function saveModel() {
   const { org, site } = getOrgSite();
-  const sheetData = model.toSheet();
+  const savingModel = model;
+  savingModel.endExperienceEdit();
+  const savedState = savingModel.getContentState();
+  const sheetData = savingModel.toSheet();
 
   try {
     setStatus(statusBar, 'Saving...', '');
-    await saveManifest(org, site, model.filePath, sheetData);
-    model.markClean();
+    await saveManifest(org, site, savingModel.filePath, sheetData);
+    savingModel.markClean(savedState);
+    if (model !== savingModel) return true;
     model.notify();
-    setStatus(statusBar, 'Saved', 'saved');
+    setStatus(statusBar, model.dirty ? 'Unsaved changes' : 'Saved', model.dirty ? 'unsaved' : 'saved');
     return true;
   } catch (err) {
     setStatus(statusBar, `Save failed: ${err.message}`, 'unsaved');
@@ -285,6 +289,10 @@ function switchTab(tabId) {
   });
 }
 
+function handleEditorKeydown(event) {
+  tabs.experiences?.handleHistoryKeydown(event);
+}
+
 /* ---- Render ---- */
 
 function renderEditor() {
@@ -324,6 +332,8 @@ function renderEditor() {
 export async function initApp(container, sdkData) {
   sdk = sdkData;
   appContainer = container;
+  document.removeEventListener('keydown', handleEditorKeydown);
+  document.addEventListener('keydown', handleEditorKeydown);
   setToken(sdk.token);
 
   // Load extra dropdown actions from the DA config sheet (additive; failures

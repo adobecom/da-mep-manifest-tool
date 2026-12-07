@@ -55,6 +55,21 @@ export function renderExperiencesTab(container, model) {
   let clipboard = null;
   let activeMenu = null;
   let openColumnDialog;
+  let pendingScroll = null;
+
+  function isGridTextField(target) {
+    return target.matches('textarea, input') && target.closest('.mep-grid-wrapper');
+  }
+
+  wrap.addEventListener('focusin', (event) => {
+    if (isGridTextField(event.target)) model.beginExperienceEdit();
+  });
+  wrap.addEventListener('focusout', (event) => {
+    if (isGridTextField(event.target)) model.endExperienceEdit();
+  });
+  wrap.addEventListener('input', (event) => {
+    if (isGridTextField(event.target)) model.beginExperienceEdit();
+  }, true);
 
   function openActions(anchor, kind, idx, refreshFn) {
     document.activeElement?.blur();
@@ -272,8 +287,10 @@ export function renderExperiencesTab(container, model) {
     let savedScrollTop = 0;
     const existingGridWrapper = wrap.querySelector('.mep-grid-wrapper');
     if (existingGridWrapper) {
-      savedScrollLeft = existingGridWrapper.scrollLeft;
-      savedScrollTop = existingGridWrapper.scrollTop;
+      const source = pendingScroll?.grid === existingGridWrapper
+        ? pendingScroll : existingGridWrapper;
+      savedScrollLeft = source.scrollLeft;
+      savedScrollTop = source.scrollTop;
     }
 
     // Remove everything after the info bar
@@ -375,7 +392,7 @@ export function renderExperiencesTab(container, model) {
         },
       });
 
-      if (!col.isDefault) {
+      if (model.experiences.columns.length > 1) {
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'col-delete-header-btn';
         deleteBtn.textContent = '×';
@@ -495,7 +512,11 @@ export function renderExperiencesTab(container, model) {
       tr.append(createTextCell(row.selector, (val) => model.updateRow(rowIdx, 'selector', val)));
 
       // Page Filter cell — plain input
-      tr.append(createInputCell(row.pageFilter, (val) => model.updateRow(rowIdx, 'pageFilter', val)));
+      tr.append(createInputCell(
+        row.pageFilter,
+        (val) => model.updateRow(rowIdx, 'pageFilter', val),
+        { onInput: true },
+      ));
 
       // Experience column cells — textarea with URL link button
       model.experiences.columns.forEach((col) => {
@@ -537,6 +558,27 @@ export function renderExperiencesTab(container, model) {
     addRowBtn.addEventListener('click', () => { model.addRow(); render({ revealLastRow: true }); });
     footer.append(addRowBtn);
     wrap.append(footer);
+    gridWrapper.tabIndex = -1;
+    if (opts.historyFocus) {
+      const {
+        row, column, selector, start, end, fallback,
+      } = opts.historyFocus;
+      const targetRow = row >= 0
+        ? tbody.children[Math.min(row, tbody.children.length - 1)]
+        : headerRow;
+      const targetCell = targetRow?.children[Math.min(column, headerRow.children.length - 1)];
+      const field = column >= 0 ? targetCell?.querySelector(selector) : null;
+      const target = field || (fallback === 'footer' ? addRowBtn : gridWrapper);
+      target.focus({ preventScroll: true });
+      if (field && start != null && typeof field.setSelectionRange === 'function') {
+        field.setSelectionRange(start, end);
+      }
+    } else {
+      gridWrapper.focus({ preventScroll: true });
+    }
+    pendingScroll = {
+      grid: gridWrapper, scrollLeft: savedScrollLeft, scrollTop: savedScrollTop,
+    };
 
     // Restore scroll position in a rAF rather than synchronously. Each cell
     // textarea starts at rows=1 and schedules its own requestAnimationFrame to
@@ -548,6 +590,7 @@ export function renderExperiencesTab(container, model) {
     // the final height. scrollLeft is unaffected by row growth but is restored
     // here too so both axes stay in one place.
     requestAnimationFrame(() => {
+      if (pendingScroll?.grid !== gridWrapper) return;
       // Horizontal position is always preserved so the user doesn't lose their
       // place among the experience columns.
       gridWrapper.scrollLeft = savedScrollLeft;
@@ -573,12 +616,58 @@ export function renderExperiencesTab(container, model) {
           field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
       }
+      pendingScroll = null;
     });
   }
 
+  function applyHistory(redo) {
+    const active = document.activeElement;
+    const row = active?.closest('tbody tr');
+    const cell = active?.closest('td, th');
+    const grid = wrap.querySelector('.mep-grid');
+    const focus = {
+      row: row ? [...row.parentElement.children].indexOf(row) : -1,
+      column: cell ? [...cell.parentElement.children].indexOf(cell) : -1,
+      selector: active?.matches('textarea, input, select') ? active.tagName.toLowerCase() : '.mep-grid-actions',
+      start: active?.selectionStart,
+      end: active?.selectionEnd,
+    };
+    const fallback = active?.closest('.mep-grid-footer') ? 'footer' : 'grid';
+    if (grid?.contains(active)) active.blur();
+    model.endExperienceEdit();
+    const changed = redo ? model.redoExperiences() : model.undoExperiences();
+    if (changed) {
+      render({ historyFocus: { ...focus, fallback } });
+    } else if (active && wrap.contains(active)) {
+      active.focus({ preventScroll: true });
+    }
+  }
+
+  function handleHistoryKeydown(event) {
+    if (!wrap.isConnected || wrap.style.display === 'none'
+      || event.defaultPrevented || event.isComposing || event.altKey
+      || !(event.ctrlKey || event.metaKey)
+      || event.target.closest('.mep-dialog-overlay, .mep-info-bar, #tab-placeholders')
+      || ((event.target.matches('input, textarea, select') || event.target.isContentEditable)
+        && !event.target.closest('.mep-grid-wrapper'))) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && !(key === 'y' && event.ctrlKey && !event.shiftKey)) return;
+    event.preventDefault();
+    applyHistory(key === 'y' || event.shiftKey);
+  }
+
+  wrap.addEventListener('keydown', handleHistoryKeydown);
+
+  wrap.addEventListener('beforeinput', (event) => {
+    if (!isGridTextField(event.target) || !event.cancelable
+      || !['historyUndo', 'historyRedo'].includes(event.inputType)) return;
+    event.preventDefault();
+    applyHistory(event.inputType === 'historyRedo');
+  });
+
   render();
   container.append(wrap);
-  return { el: wrap, refresh: render };
+  return { el: wrap, refresh: render, handleHistoryKeydown };
 }
 
 /**
