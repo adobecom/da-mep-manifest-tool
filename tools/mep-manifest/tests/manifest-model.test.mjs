@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ManifestModel } from '../src/data/manifest-model.js';
+import { toMepJson } from '../src/data/json-converter.js';
 
 test('copying rows and columns takes independent snapshots without marking dirty', () => {
   const model = ManifestModel.createNew();
@@ -130,6 +131,35 @@ test('inserted and pasted content round-trips in order through DA serialization'
   loaded.fromSheet(model.toSheet());
   assert.deepEqual(loaded.experiences, model.experiences);
   assert.equal(loaded.dirty, false);
+});
+
+test('experience column casing is preserved through edits, save, reopen, and MEP JSON conversion', () => {
+  const model = ManifestModel.createNew();
+  assert.equal(model.renameColumn(0, 'TaRgEt-MiXeD'), true);
+  model.insertColumn(1, 'lowerCase');
+  model.updateRowValue(0, 'TaRgEt-MiXeD', '/mixed');
+  model.updateRowValue(0, 'lowerCase', '/lower');
+
+  const sheet = model.toSheet();
+  assert.deepEqual(sheet.experiences.columns, [
+    'action', 'selector', 'page filter (optional)', 'TaRgEt-MiXeD', 'lowerCase',
+  ]);
+  assert.equal(Object.hasOwn(sheet.experiences.data[0], 'TaRgEt-MiXeD'), true);
+  assert.equal(Object.hasOwn(sheet.experiences.data[0], 'lowerCase'), true);
+
+  const reopened = new ManifestModel();
+  reopened.fromSheet(sheet);
+  assert.deepEqual(reopened.experiences.columns.map((col) => col.name), [
+    'TaRgEt-MiXeD', 'lowerCase',
+  ]);
+  assert.equal(reopened.experiences.rows[0].values['TaRgEt-MiXeD'], '/mixed');
+  assert.equal(reopened.experiences.rows[0].values.lowerCase, '/lower');
+
+  const published = toMepJson(reopened);
+  assert.equal(Object.hasOwn(published.experiences[0], 'TaRgEt-MiXeD'), true);
+  assert.equal(Object.hasOwn(published.experiences[0], 'lowerCase'), true);
+  assert.equal(published.experiences[0]['TaRgEt-MiXeD'], '/mixed');
+  assert.equal(published.experiences[0].lowerCase, '/lower');
 });
 
 test('text and structural edits share an ordered undo/redo chain', () => {
