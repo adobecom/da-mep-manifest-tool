@@ -1,0 +1,1354 @@
+/* MEP Manifest Tool - Global Styles */
+:root {
+  --mep-bg: #f5f5f5;
+  --mep-surface: #ffffff;
+  --mep-border: #e0e0e0;
+  --mep-text: #2c2c2c;
+  --mep-text-secondary: #6e6e6e;
+  --mep-primary: #1473e6;
+  --mep-primary-hover: #0d66d0;
+  --mep-navy: #1b3a5c;
+  --mep-light-blue: #c8e1ff;
+  --mep-danger: #d7373f;
+  --mep-success: #12805c;
+  --mep-warning: #e68619;
+  --mep-font: 'Adobe Clean', 'adobe-clean', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mep-radius: 4px;
+  --mep-toolbar-height: 48px;
+  --mep-tab-height: 40px;
+
+  /* Action colors */
+  --action-remove: #fce8e6;
+  --action-remove-border: #ea4335;
+  --action-blue: #e8f0fe;
+  --action-blue-border: #4285f4;
+  --action-purple: #f3e8fd;
+  --action-purple-border: #9334e6;
+  --action-yellow: #fef7e0;
+  --action-yellow-border: #f9ab00;
+  --action-green: #e6f4ea;
+  --action-green-border: #34a853;
+  --action-orange: #fce8d6;
+  --action-orange-border: #e8710a;
+  --action-gray: #f1f3f4;
+  --action-gray-border: #5f6368;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--mep-font);
+  font-size: 14px;
+  color: var(--mep-text);
+  background: var(--mep-bg);
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Toolbar */
+.mep-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--mep-toolbar-height);
+  padding: 0 12px;
+  background: var(--mep-surface);
+  border-bottom: 1px solid var(--mep-border);
+  flex-shrink: 0;
+}
+
+.mep-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mep-toolbar-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mep-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+.mep-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Buttons */
+.mep-btn[hidden] {
+  display: none;
+}
+
+.mep-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--mep-border);
+  border-radius: var(--mep-radius);
+  background: var(--mep-surface);
+  color: var(--mep-text);
+  font-family: var(--mep-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mep-btn:hover {
+  background: #f0f0f0;
+  border-color: #ccc;
+}
+
+.mep-btn-primary {
+  background: var(--mep-primary);
+  color: #fff;
+  border-color: var(--mep-primary);
+}
+
+.mep-btn-primary:hover {
+  background: var(--mep-primary-hover);
+  border-color: var(--mep-primary-hover);
+}
+
+.mep-btn-danger {
+  background: var(--mep-danger);
+  color: #fff;
+  border-color: var(--mep-danger);
+}
+
+.mep-btn-danger:hover {
+  opacity: 0.85;
+}
+
+.mep-btn-warning {
+  background: var(--mep-warning);
+  color: #fff;
+  border-color: var(--mep-warning);
+}
+
+.mep-btn-warning:hover {
+  opacity: 0.85;
+}
+
+.mep-btn-icon {
+  width: 32px;
+  padding: 0;
+  font-size: 18px;
+}
+
+/* Tab Navigation */
+.mep-tabs {
+  display: flex;
+  align-items: stretch;
+  height: var(--mep-tab-height);
+  background: var(--mep-surface);
+  border-bottom: 1px solid var(--mep-border);
+  flex-shrink: 0;
+  padding: 0 12px;
+  gap: 0;
+}
+
+.mep-tab {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mep-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: var(--mep-font);
+}
+
+.mep-tab:hover {
+  color: var(--mep-text);
+}
+
+.mep-tab.active {
+  color: var(--mep-primary);
+  border-bottom-color: var(--mep-primary);
+}
+
+/* Tab Content */
+.mep-tab-content {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+/* Info bar — horizontal inline strip at top of Experiences tab */
+.mep-info-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--mep-border);
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.mep-info-bar .mep-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.mep-info-bar .mep-field-label {
+  white-space: nowrap;
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.mep-info-bar .mep-select,
+.mep-info-bar .mep-input {
+  width: auto;
+  min-width: 120px;
+}
+
+/* Info Tab (legacy — file kept but no longer used in tabs) */
+.mep-info-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+}
+
+.mep-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mep-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mep-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mep-select,
+.mep-input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mep-border);
+  border-radius: var(--mep-radius);
+  font-family: var(--mep-font);
+  font-size: 14px;
+  color: var(--mep-text);
+  background: var(--mep-surface);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.mep-select:focus,
+.mep-input:focus {
+  border-color: var(--mep-primary);
+}
+
+/* Placeholder Tab */
+.mep-placeholders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.mep-placeholder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mep-placeholder-row .mep-input {
+  flex: 1;
+}
+
+.mep-placeholder-row .mep-btn-icon {
+  color: var(--mep-danger);
+  border-color: transparent;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.mep-placeholder-row .mep-btn-icon:hover {
+  background: var(--action-remove);
+}
+
+/* Experiences Grid */
+/* Make the Experiences tab a flex column so the info bar stays pinned and the
+   grid wrapper becomes the internal scroll container. This gives the wrapper a
+   bounded height, which is what lets the sticky header row (thead th) freeze in
+   place while the rows scroll underneath — like Excel's "freeze first row". */
+#tab-experiences {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Placeholders tab in promo-grid mode gets the same treatment so its sticky
+   header row can freeze while rows scroll underneath. Scoped to the class
+   (not the tab id) so the flat Key/Value list keeps its normal auto-scroll
+   layout for personalization/test manifests. */
+.mep-tab-content.mep-grid-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mep-grid-wrapper {
+  overflow: auto;
+  flex: 1;
+}
+
+.mep-grid {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 13px;
+}
+
+.mep-grid th,
+.mep-grid td {
+  border: 1px solid var(--mep-border);
+  padding: 0;
+  min-width: 120px;
+  position: relative;
+}
+
+.mep-grid th {
+  height: 36px;
+  vertical-align: middle;
+}
+
+.mep-grid td {
+  height: auto;
+  min-height: 36px;
+  vertical-align: top;
+}
+
+/* Column resize handle */
+.mep-col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  z-index: 1;
+}
+
+.mep-col-resize-handle:hover,
+.mep-col-resize-handle:active {
+  background: var(--mep-primary);
+  opacity: 0.4;
+}
+
+.mep-grid th {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 0 8px;
+  white-space: nowrap;
+  user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* The "#" row-handle header cell has no color of its own; give it an opaque
+   background so rows don't show through it once the header row is frozen. */
+.mep-grid th.col-handle {
+  background: #f0f0f0;
+}
+
+.mep-grid th.col-action {
+  background: #f0f0f0;
+  color: var(--mep-text);
+  min-width: 180px;
+}
+
+.mep-grid th.col-selector {
+  background: #f0f0f0;
+  color: var(--mep-text);
+  min-width: 200px;
+}
+
+.mep-grid th.col-page-filter {
+  background: #f0f0f0;
+  color: var(--mep-text);
+  min-width: 160px;
+}
+
+.mep-grid th.col-key {
+  background: #f0f0f0;
+  color: var(--mep-text);
+  min-width: 160px;
+}
+
+.mep-grid th.col-experience {
+  background: var(--mep-navy);
+  color: #fff;
+  min-width: 180px;
+}
+
+.mep-grid th.col-experience.target {
+  background: #4a90d9;
+}
+
+.mep-grid th .col-name-label {
+  cursor: text;
+  margin-right: 4px;
+}
+
+.mep-grid th .col-name-label:hover {
+  text-decoration: underline dotted;
+}
+
+/* Column drag handle */
+.mep-grid th .col-drag-handle {
+  display: inline-flex;
+  cursor: grab;
+  margin-right: 4px;
+  opacity: 0.75;
+}
+
+.mep-grid th .col-drag-handle:hover {
+  opacity: 1;
+}
+
+.mep-grid th .col-delete-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.mep-grid th .col-delete-header-btn:hover {
+  opacity: 1;
+  color: var(--mep-danger);
+}
+
+.mep-grid th.col-dragging,
+.mep-grid td.col-dragging {
+  opacity: 0.4;
+}
+
+.mep-grid th.col-dragging .col-drag-handle {
+  cursor: grabbing;
+}
+
+/* Column insertion-line indicator */
+.mep-grid .col-insert-before {
+  box-shadow: inset 2px 0 0 0 var(--mep-primary);
+}
+
+.mep-grid .col-insert-after {
+  box-shadow: inset -2px 0 0 0 var(--mep-primary);
+}
+
+.mep-grid th.col-add {
+  background: #f0f0f0;
+  min-width: 40px;
+  width: 40px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.mep-grid th.col-add:hover {
+  background: #e0e0e0;
+}
+
+/* Row handle */
+.mep-grid td.col-handle {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.mep-grid .drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 36px;
+  height: 100%;
+  min-height: 36px;
+  color: var(--mep-text-secondary);
+  font-size: 12px;
+  cursor: grab;
+  user-select: none;
+}
+
+.mep-grid .drag-handle:hover {
+  background: #f0f0f0;
+}
+
+.mep-grid .drag-handle-grip {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.mep-grid-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--mep-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mep-grid-actions:hover,
+.mep-grid-actions[aria-expanded="true"] {
+  background: rgb(128 128 128 / 20%);
+}
+
+.mep-grid-actions:focus-visible {
+  outline: 2px solid var(--mep-primary);
+  outline-offset: 1px;
+}
+
+.mep-grid td.col-handle .mep-grid-actions {
+  position: absolute;
+  top: 6px;
+  right: 1px;
+}
+
+.mep-grid tr.row-dragging {
+  opacity: 0.4;
+}
+
+.mep-grid tr.row-dragging .drag-handle {
+  cursor: grabbing;
+}
+
+/* Row resize handle */
+.mep-row-resize-handle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  cursor: row-resize;
+  user-select: none;
+  z-index: 2;
+}
+
+.mep-row-resize-handle:hover,
+.mep-row-resize-handle:active {
+  background: var(--mep-primary);
+  opacity: 0.4;
+}
+
+.mep-grid tr.row-resized > td {
+  height: var(--mep-row-height);
+  overflow: hidden;
+}
+
+/* Drag insertion-line indicator */
+.mep-grid tr.drag-insert-before td {
+  box-shadow: inset 0 2px 0 0 var(--mep-primary);
+}
+
+.mep-grid tr.drag-insert-after td {
+  box-shadow: inset 0 -2px 0 0 var(--mep-primary);
+}
+
+/* Row delete */
+.mep-grid td.col-delete {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  text-align: center;
+  padding: 0;
+}
+
+.mep-grid td.col-delete button {
+  background: none;
+  border: none;
+  color: var(--mep-text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.mep-grid td.col-delete button:hover {
+  color: var(--mep-danger);
+  background: var(--action-remove);
+}
+
+/* Cell wrapper — flex container for textarea + link button */
+.mep-grid td .cell-wrapper {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 36px;
+}
+
+.mep-grid tr.row-resized .cell-wrapper {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Textarea cell input (Selector + Experience columns) */
+.mep-grid td .cell-input {
+  flex: 1;
+  min-height: 36px;
+  height: auto;
+  border: none;
+  padding: 4px 8px;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  color: var(--mep-text);
+  background: transparent;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* Plain input cell (Page Filter) */
+.mep-grid td .cell-input-plain {
+  width: 100%;
+  height: 36px;
+  border: none;
+  padding: 4px 8px;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  color: var(--mep-text);
+  background: transparent;
+  outline: none;
+  white-space: nowrap;
+}
+
+.mep-grid td .cell-input:focus,
+.mep-grid td .cell-input-plain:focus {
+  background: #f0f7ff;
+}
+
+/* URL link button */
+.mep-grid td .cell-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 8px 3px 0 0;
+  font-size: 11px;
+  color: var(--mep-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+  opacity: 0.65;
+  border-radius: 2px;
+}
+
+.mep-grid td .cell-link-btn:hover {
+  opacity: 1;
+  background: var(--mep-light-blue);
+}
+
+/* Action select */
+.mep-grid td .action-select {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 4px 8px;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  color: var(--mep-text);
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.mep-grid td.action-cell {
+  padding: 0;
+}
+
+/* Action cell left-border accent (td only) */
+.mep-grid td.action-remove          { border-left: 3px solid var(--action-remove-border); }
+.mep-grid td.action-replace,
+.mep-grid td.action-insertbefore,
+.mep-grid td.action-insertafter     { border-left: 3px solid var(--action-blue-border); }
+.mep-grid td.action-prependtosection,
+.mep-grid td.action-appendtosection { border-left: 3px solid var(--action-orange-border); }
+.mep-grid td.action-replacepage     { border-left: 3px solid var(--action-gray-border); }
+.mep-grid td.action-useblockcode    { border-left: 3px solid var(--action-purple-border); }
+.mep-grid td.action-insertscript    { border-left: 3px solid var(--action-yellow-border); }
+.mep-grid td.action-updatemetadata  { border-left: 3px solid var(--action-green-border); }
+
+/* Extended (config-sheet) action accent — driven by an inline --row-accent
+   custom property set on the row; falls back to a neutral gray when the
+   config row has no color. */
+.mep-grid td.action-custom {
+  border-left: 3px solid var(--row-accent, var(--action-gray-border));
+}
+
+/* Full-row background tint */
+.mep-grid tr.row-remove > td                                    { background: var(--action-remove); }
+.mep-grid tr.row-replace > td,
+.mep-grid tr.row-insertbefore > td,
+.mep-grid tr.row-insertafter > td      { background: var(--action-blue); }
+.mep-grid tr.row-prependtosection > td,
+.mep-grid tr.row-appendtosection > td  { background: var(--action-orange); }
+.mep-grid tr.row-replacepage > td      { background: var(--action-gray); }
+.mep-grid tr.row-useblockcode > td     { background: var(--action-purple); }
+.mep-grid tr.row-insertscript > td     { background: var(--action-yellow); }
+.mep-grid tr.row-updatemetadata > td   { background: var(--action-green); }
+
+.mep-grid tr.row-custom > td {
+  background: color-mix(in srgb, var(--row-accent, var(--action-gray-border)) 12%, white);
+}
+
+/* Grid footer */
+.mep-grid-footer {
+  padding: 8px 0;
+}
+
+/* Column name dialog */
+.mep-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.mep-dialog {
+  background: var(--mep-surface);
+  border-radius: 8px;
+  padding: 24px;
+  min-width: 320px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.mep-dialog h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.mep-dialog .mep-field {
+  margin-bottom: 16px;
+}
+
+.mep-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mep-field-error {
+  color: var(--mep-danger);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.mep-input-error {
+  border-color: var(--mep-danger) !important;
+}
+
+/* Status bar */
+.mep-status {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--mep-text-secondary);
+  background: var(--mep-surface);
+  border-top: 1px solid var(--mep-border);
+  flex-shrink: 0;
+}
+
+.mep-status-saved {
+  color: var(--mep-success);
+}
+
+.mep-status-unsaved {
+  color: var(--mep-warning);
+}
+
+/* File browser */
+.mep-file-browser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--mep-surface);
+}
+
+/* Single-row breadcrumb bar: org › site › path › NEW — matches DA pill style */
+.mep-file-browser-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--mep-border);
+  background: var(--mep-surface);
+  flex-wrap: wrap;
+  min-height: 52px;
+}
+
+/* Breadcrumb pill chips */
+.mep-crumb {
+  background: #f5f5f5;
+  border: 1px solid #d8d8d8;
+  color: var(--mep-text);
+  cursor: pointer;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mep-crumb:hover {
+  background: #e8e8e8;
+  border-color: #b8b8b8;
+}
+
+/* Org chip — static, not clickable */
+.mep-crumb.mep-crumb-static {
+  color: var(--mep-text);
+  cursor: default;
+  font-weight: 500;
+}
+
+.mep-crumb.mep-crumb-static:hover {
+  background: #f5f5f5;
+  border-color: #d8d8d8;
+}
+
+.mep-crumb-sep {
+  color: var(--mep-text-secondary);
+  font-size: 16px;
+  user-select: none;
+  line-height: 1;
+}
+
+/* NEW pill button */
+.mep-fb-new-btn {
+  background: var(--mep-primary);
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  padding: 5px 16px;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  line-height: 1.4;
+}
+
+.mep-fb-new-btn:hover {
+  background: var(--mep-primary-hover);
+}
+
+/* Inline new-file creation controls */
+.mep-fb-new-input {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--mep-primary);
+  border-radius: 16px;
+  font-family: var(--mep-font);
+  font-size: 13px;
+  color: var(--mep-text);
+  outline: none;
+  width: 200px;
+  background: var(--mep-surface);
+}
+
+.mep-fb-new-input.mep-fb-input-error {
+  border-color: var(--mep-danger);
+}
+
+.mep-fb-new-create {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 16px;
+}
+
+.mep-fb-new-cancel {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 16px;
+}
+
+/* Column header row — checkbox + filter + NAME + MODIFIED */
+.mep-file-col-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px 6px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mep-text-secondary);
+  border-bottom: 1px solid var(--mep-border);
+  background: var(--mep-surface);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mep-file-col-check {
+  width: 20px;
+  height: 14px;
+  border: 1.5px solid #bbb;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.mep-file-col-filter {
+  font-size: 14px;
+  color: #bbb;
+  margin-right: 10px;
+  flex-shrink: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.mep-file-col-name {
+  flex: 1;
+}
+
+.mep-file-col-modified {
+  width: 180px;
+  text-align: right;
+}
+
+.mep-file-col-actions {
+  width: 36px;
+  flex-shrink: 0;
+}
+
+/* File list — white, full-width rows */
+.mep-file-list {
+  flex: 1;
+  overflow: auto;
+  background: var(--mep-surface);
+}
+
+.mep-file-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 20px;
+  min-height: 52px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-bottom: 1px solid var(--mep-border);
+  background: var(--mep-surface);
+}
+
+.mep-file-item:hover,
+.mep-file-item.is-sheet:focus-within {
+  background: #f5f5f5;
+}
+
+.mep-file-item.is-folder {
+  font-weight: 600;
+}
+
+/* Visual checkbox per row */
+.mep-file-item-check {
+  width: 20px;
+  height: 14px;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.mep-file-item-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.mep-file-item-name {
+  flex: 1;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sheet item highlight */
+.mep-file-item.is-sheet .mep-file-item-name {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mep-file-item.is-sheet .mep-file-item-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Modified date column */
+.mep-file-modified {
+  width: 180px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--mep-text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mep-file-details-toggle {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mep-text-secondary);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mep-file-details-toggle:hover,
+.mep-file-details-toggle:focus-visible {
+  background: #e8e8e8;
+  color: var(--mep-text);
+}
+
+.mep-file-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 12px 48px 12px 88px;
+  border-bottom: 1px solid var(--mep-border);
+  background: #fafafa;
+}
+
+.mep-file-details[hidden] {
+  display: none;
+}
+
+.mep-file-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mep-file-detail-label {
+  color: var(--mep-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.mep-file-detail-value {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+/* Folder chevron — far right */
+.mep-file-item-chevron {
+  color: var(--mep-text-secondary);
+  font-size: 18px;
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+/* Inactive items — subtle fade (non-sheet/folder files) */
+.mep-file-item.is-inactive {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* "Open" pill — revealed on row hover */
+.mep-file-open-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mep-primary);
+  padding: 2px 10px;
+  border: 1px solid var(--mep-primary);
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.mep-file-item:hover .mep-file-open-label,
+.mep-file-item.is-sheet:focus-within .mep-file-open-label {
+  opacity: 1;
+}
+
+@media (width <= 700px) {
+  .mep-file-details {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* Toast notification */
+.mep-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  min-width: 320px;
+  max-width: 600px;
+  background: var(--mep-success);
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  padding: 14px 16px;
+  animation: mep-toast-in 0.2s ease;
+}
+
+.mep-toast-error {
+  background: var(--mep-danger);
+}
+
+.mep-toast-progress {
+  background: var(--mep-primary);
+}
+
+@keyframes mep-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes mep-toast-spin {
+  to { transform: rotate(360deg); }
+}
+
+.mep-toast-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.mep-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.mep-toast-icon-spinner {
+  border-color: rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: mep-toast-spin 0.7s linear infinite;
+}
+
+.mep-toast-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.mep-toast-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #fff;
+  opacity: 0.85;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.mep-toast-close:hover {
+  opacity: 1;
+}
+
+.mep-toast-url-row {
+  margin: 6px 0 4px;
+  overflow: hidden;
+}
+
+.mep-toast-url {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.mep-toast-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mep-toast-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.mep-toast-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.mep-toast-btn.mep-btn-primary {
+  background: #fff;
+  color: var(--mep-text);
+  border-color: #fff;
+}
+
+.mep-toast-btn.mep-btn-primary:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.mep-toast-detail {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 4px;
+}
+
+/* Button loading state */
+.mep-btn-loading {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Empty state */
+.mep-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  color: var(--mep-text-secondary);
+}
+
+.mep-empty-icon {
+  font-size: 48px;
+  opacity: 0.3;
+}
+
+.mep-grid-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 190px;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 8px);
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--mep-border);
+  border-radius: var(--mep-radius);
+  background: var(--mep-surface);
+  color: var(--mep-text);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+}
+
+.mep-grid-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mep-grid-menu-item:disabled {
+  color: var(--mep-text-secondary);
+  cursor: not-allowed;
+}
+
+.mep-grid-menu-item:focus-visible {
+  background: var(--mep-bg);
+  outline: 2px solid var(--mep-primary);
+  outline-offset: -2px;
+}
+
+.mep-grid-menu-item:hover:not(:disabled) {
+  background: var(--mep-bg);
+}
