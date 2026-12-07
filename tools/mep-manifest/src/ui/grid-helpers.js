@@ -239,13 +239,13 @@ export function createTextCell(value, onChange) {
 /**
  * Plain single-line input cell.
  */
-export function createInputCell(value, onChange) {
+export function createInputCell(value, onChange, { onInput = false } = {}) {
   const td = document.createElement('td');
   const input = document.createElement('input');
   input.className = 'cell-input cell-input-plain';
   input.type = 'text';
   input.value = value;
-  input.addEventListener('change', (e) => onChange(e.target.value));
+  input.addEventListener(onInput ? 'input' : 'change', (e) => onChange(e.target.value));
   td.append(input);
   return td;
 }
